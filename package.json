@@ -1,0 +1,21 @@
+{
+  "name": "ci-triage-lab",
+  "version": "1.0.0",
+  "description": "A controlled laboratory of CI failure scenarios with known ground truth, for benchmarking CI failure relevance analysis.",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "tsc",
+    "test": "npm run clean && npm run build && node --test \"dist/test/**/*.test.js\"",
+    "check:labels": "node scripts/check-labels.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~5.9.0"
+  }
+}

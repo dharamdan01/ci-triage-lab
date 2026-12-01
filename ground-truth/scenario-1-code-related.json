@@ -1,0 +1,24 @@
+{
+  "scenario_id": 1,
+  "title": "Code-related failure: genuine TypeScript type error introduced by the PR",
+  "simulated": false,
+  "base": { "branch": "main", "tag": "pin/scenario-1-base", "ci_conclusion": "success" },
+  "head": { "branch": "scenario-1-type-error", "tag": "pin/scenario-1-head", "pull_request_base": "main" },
+  "expected": {
+    "base_ci": "pass",
+    "pr_ci": "fail",
+    "failing_workflow": "CI",
+    "failing_step": "Type check",
+    "failure_is_deterministic": true,
+    "rerun_outcome": "always fails with the same error"
+  },
+  "ground_truth": {
+    "category": "code-related",
+    "failure_relevant_to_change": true,
+    "root_cause": "The PR changes the return value of add() in src/math.ts from a number to a template string, which violates the declared return type number (TypeScript error TS2322).",
+    "changed_files": ["src/math.ts"],
+    "failing_location": "src/math.ts",
+    "error_signature": "TS2322",
+    "correct_triage_verdict": "Failure is caused by the PR's own change. Fix the type error in src/math.ts."
+  }
+}

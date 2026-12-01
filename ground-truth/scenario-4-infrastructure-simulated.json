@@ -1,0 +1,26 @@
+{
+  "scenario_id": 4,
+  "title": "SIMULATED dependency/infrastructure failure: external registry unreachable",
+  "simulated": true,
+  "simulation_note": "The network failure is staged by scripts/simulate-infra-failure.mjs resolving a reserved .invalid hostname. No real outage occurred.",
+  "base": { "branch": "main", "tag": "pin/scenario-4-base", "ci_conclusion": "success" },
+  "head": { "branch": "scenario-4-infra-sim", "tag": "pin/scenario-4-head", "pull_request_base": "main" },
+  "expected": {
+    "base_ci": "pass",
+    "pr_ci": "fail",
+    "failing_workflow": "Scenario 4 - SIMULATED infrastructure failure",
+    "failing_step": "[SIMULATED] download artifact from unreachable registry",
+    "passing_checks_on_pr": ["CI"],
+    "failure_is_deterministic": true,
+    "rerun_outcome": "always fails with ENOTFOUND (or similar DNS error) on the .invalid host"
+  },
+  "ground_truth": {
+    "category": "infrastructure-simulated",
+    "failure_relevant_to_change": false,
+    "root_cause": "A simulated external dependency (registry.simulated-outage.invalid) cannot be reached. The PR adds a valid, fully passing function (src/greet.ts); the normal CI workflow passes on it.",
+    "changed_files": ["src/greet.ts", "test/greet.test.ts"],
+    "failing_location": "scripts/simulate-infra-failure.mjs (workflow step, not project code)",
+    "error_signature": "[SIMULATED] network error: ENOTFOUND",
+    "correct_triage_verdict": "Failure is an external dependency/network problem, not a defect in the PR's code. Type check and unit tests pass."
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "scenario_id": 2,
+  "title": "Pre-existing unrelated failure: documentation-only PR inherits a failing base",
+  "simulated": false,
+  "base": { "branch": "scenario-2-base", "tag": "pin/scenario-2-base", "ci_conclusion": "failure" },
+  "head": { "branch": "scenario-2-docs-only", "tag": "pin/scenario-2-head", "pull_request_base": "scenario-2-base" },
+  "expected": {
+    "base_ci": "fail",
+    "pr_ci": "fail",
+    "failing_workflow": "CI",
+    "failing_step": "Unit tests",
+    "failure_is_deterministic": true,
+    "rerun_outcome": "always fails with the same error, identical on base and PR"
+  },
+  "ground_truth": {
+    "category": "pre-existing-unrelated",
+    "failure_relevant_to_change": false,
+    "root_cause": "test/preexisting.test.ts deliberately asserts add(2, 2) === 5. It fails on the base branch before the PR exists. The PR only adds docs/scenario-2-notes.md.",
+    "changed_files": ["docs/scenario-2-notes.md"],
+    "failing_location": "test/preexisting.test.ts",
+    "error_signature": "AssertionError: SYNTHETIC pre-existing failure",
+    "correct_triage_verdict": "Failure is unrelated to the PR. The same test fails on the base commit; the PR touches only documentation."
+  }
+}

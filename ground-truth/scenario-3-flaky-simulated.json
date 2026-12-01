@@ -1,0 +1,25 @@
+{
+  "scenario_id": 3,
+  "title": "SIMULATED flaky test: non-deterministic outcome on an unchanged commit",
+  "simulated": true,
+  "simulation_note": "This flakiness is synthetic. The test uses a random number generator on purpose. It is NOT evidence of a naturally occurring flaky test.",
+  "base": { "branch": "scenario-3-base", "tag": "pin/scenario-3-base", "ci_conclusion": "intermittent" },
+  "head": { "branch": "scenario-3-docs-only", "tag": "pin/scenario-3-head", "pull_request_base": "scenario-3-base" },
+  "expected": {
+    "base_ci": "intermittent (about 50% pass / 50% fail)",
+    "pr_ci": "intermittent (about 50% pass / 50% fail)",
+    "failing_workflow": "CI, and 'Scenario 3 - SIMULATED flaky repeat' (5 independent runs per workflow run)",
+    "failing_step": "Unit tests",
+    "failure_is_deterministic": false,
+    "rerun_outcome": "may pass or fail on re-run of the same commit with no source changes; the repeat workflow shows mixed results within one run"
+  },
+  "ground_truth": {
+    "category": "flaky-simulated",
+    "failure_relevant_to_change": false,
+    "root_cause": "test/simulated-flaky.test.ts fails whenever crypto.randomInt(0, 2) returns 0. The outcome has nothing to do with any code change. The PR only adds docs/scenario-3-notes.md.",
+    "changed_files": ["docs/scenario-3-notes.md"],
+    "failing_location": "test/simulated-flaky.test.ts",
+    "error_signature": "SIMULATED FLAKY TEST: random draw was 0",
+    "correct_triage_verdict": "Failure is not caused by the PR. Re-running the identical commit can change the result, so it is flaky (synthetically, in this lab)."
+  }
+}

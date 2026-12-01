@@ -1,0 +1,25 @@
+name: "Scenario 4 - SIMULATED infrastructure failure"
+
+# SIMULATION ONLY. This workflow does nothing on ordinary PRs: its job is skipped
+# unless the PR's head branch starts with "scenario-4-". On those branches it
+# fails on purpose with a network-style error to represent an external
+# dependency/infrastructure outage. Nothing in this repository is actually broken.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fetch-external-dependency:
+    name: "[SIMULATED] fetch external dependency"
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'scenario-4-')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: "[SIMULATED] download artifact from unreachable registry"
+        run: node scripts/simulate-infra-failure.mjs

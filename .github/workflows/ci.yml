@@ -1,0 +1,30 @@
+name: CI
+
+# Baseline workflow used by every scenario.
+# Steps are deliberately separate so a failure is attributed to a specific step.
+on:
+  push:
+    branches: [main, "scenario-*-base"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Validate ground-truth labels
+        run: npm run check:labels
+      - name: Type check
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
