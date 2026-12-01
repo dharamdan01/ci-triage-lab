@@ -9,3 +9,7 @@ test("add returns the sum of two numbers", () => {
 test("multiply returns the product of two numbers", () => {
   assert.equal(multiply(2, 3), 6);
 });
+
+test("pre-existing failure simulation", () => {
+  assert.equal(1, 2);
+});
