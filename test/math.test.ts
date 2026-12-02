@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { add, multiply } from "../src/math.js";
 
-test("add returns the sum of two numbers", () => {
-  assert.equal(add(2, 3), 5);
+test("pre-existing failure simulation", () => {
+  assert.equal(add(2, 2), 5, "SYNTHETIC pre-existing failure");
 });
 
 test("multiply returns the product of two numbers", () => {
