@@ -1,24 +1,52 @@
 {
   "scenario_id": 1,
-  "title": "Code-related failure: genuine TypeScript type error introduced by the PR",
+  "title": "Code-related failure: PR introduces a TypeScript type error in src/index.ts",
   "simulated": false,
-  "base": { "branch": "main", "tag": "pin/scenario-1-base", "ci_conclusion": "success" },
-  "head": { "branch": "scenario-1-type-error", "tag": "pin/scenario-1-head", "pull_request_base": "main" },
+  "evidence_status": "partial",
+  "base": {
+    "branch": "main",
+    "commit_sha": "43e067b026862b33338d4f4c726fc87f4dd498e1",
+    "ci_conclusion": "success",
+    "run_id": 46746394938,
+    "run_url": "https://github.com/dharamdan01/ci-triage-lab/actions/runs/46746394938"
+  },
+  "head": {
+    "branch": "test/code-related-failure",
+    "commit_sha": "cc510420ac08cc2db0ae761a150a59f9bd09f873",
+    "pull_request_base": "main",
+    "ci_conclusion": "failure",
+    "run_id": 46749600511,
+    "run_url": "https://github.com/dharamdan01/ci-triage-lab/actions/runs/46749600511",
+    "changed_files": [
+      "src/index.ts"
+    ]
+  },
   "expected": {
     "base_ci": "pass",
     "pr_ci": "fail",
     "failing_workflow": "CI",
     "failing_step": "Type check",
     "failure_is_deterministic": true,
-    "rerun_outcome": "always fails with the same error"
+    "rerun_outcome": "expected to fail with TS2322 until the invalid assignment is fixed"
   },
   "ground_truth": {
     "category": "code-related",
     "failure_relevant_to_change": true,
-    "root_cause": "The PR changes the return value of add() in src/math.ts from a number to a template string, which violates the declared return type number (TypeScript error TS2322).",
-    "changed_files": ["src/math.ts"],
-    "failing_location": "src/math.ts",
-    "error_signature": "TS2322",
-    "correct_triage_verdict": "Failure is caused by the PR's own change. Fix the type error in src/math.ts."
+    "root_cause": "The PR adds `const userAge: number = \\\"twenty-five\\\";` to src/index.ts. A string is assigned to a variable declared as number, producing TypeScript error TS2322.",
+    "changed_files": [
+      "src/index.ts"
+    ],
+    "failing_location": "src/index.ts:2",
+    "error_signature": "TS2322: Type 'string' is not assignable to type 'number'.",
+    "correct_triage_verdict": "The failure is caused by the PR change in src/index.ts. The type mismatch must be corrected in the PR."
+  },
+  "observed_evidence": {
+    "run_metadata_and_commit_diff_available": true,
+    "failed_run_log_included": false,
+    "notes": [
+      "The saved run metadata records main as success and test/code-related-failure as failure.",
+      "The Git commit diff for cc510420ac08cc2db0ae761a150a59f9bd09f873 shows the invalid assignment in src/index.ts.",
+      "The ZIP does not contain Scenario 1 base or failed-run log files. Treat the exact compiler message as source-derived until the failed-run log is added."
+    ]
   }
 }

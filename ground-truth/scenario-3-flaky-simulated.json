@@ -1,25 +1,84 @@
 {
   "scenario_id": 3,
-  "title": "SIMULATED flaky test: non-deterministic outcome on an unchanged commit",
+  "title": "SIMULATED flaky test: mixed outcomes on the same unchanged PR commit",
   "simulated": true,
-  "simulation_note": "This flakiness is synthetic. The test uses a random number generator on purpose. It is NOT evidence of a naturally occurring flaky test.",
-  "base": { "branch": "scenario-3-base", "tag": "pin/scenario-3-base", "ci_conclusion": "intermittent" },
-  "head": { "branch": "scenario-3-docs-only", "tag": "pin/scenario-3-head", "pull_request_base": "scenario-3-base" },
+  "simulation_note": "This is a synthetic flakiness simulation using crypto.randomInt(0, 2). It is not evidence of a naturally occurring production flaky test.",
+  "evidence_status": "partial; two comparable same-SHA executions show mixed outcomes",
+  "base": {
+    "branch": "scenario-3-base",
+    "commit_sha": "efd7bbeb1af253ef69635885696120f756faa86d",
+    "ci_conclusion": "success",
+    "run_id": 46954122430,
+    "run_url": "https://github.com/dharamdan01/ci-triage-lab/actions/runs/46954122430"
+  },
+  "head": {
+    "branch": "scenario-3-docs-only",
+    "commit_sha": "09aef91a6986e4f341a8babe238f5f2585179f2a",
+    "pull_request_base": "scenario-3-base",
+    "ci_conclusion": "mixed: one failure and one success on the same SHA",
+    "changed_files": [
+      "docs/scenario-3-notes.md"
+    ]
+  },
   "expected": {
-    "base_ci": "intermittent (about 50% pass / 50% fail)",
-    "pr_ci": "intermittent (about 50% pass / 50% fail)",
-    "failing_workflow": "CI, and 'Scenario 3 - SIMULATED flaky repeat' (5 independent runs per workflow run)",
+    "base_ci": "one successful base-branch run is recorded; this alone does not establish an intermittent base outcome",
+    "pr_ci": "same-SHA reruns may pass or fail",
+    "failing_workflow": "CI",
     "failing_step": "Unit tests",
     "failure_is_deterministic": false,
-    "rerun_outcome": "may pass or fail on re-run of the same commit with no source changes; the repeat workflow shows mixed results within one run"
+    "rerun_outcome": "the same head SHA can pass or fail because the test draws a random outcome",
+    "dedicated_repeat_workflow_present": false,
+    "same_head_sha_runs_recorded": 2
   },
   "ground_truth": {
     "category": "flaky-simulated",
     "failure_relevant_to_change": false,
-    "root_cause": "test/simulated-flaky.test.ts fails whenever crypto.randomInt(0, 2) returns 0. The outcome has nothing to do with any code change. The PR only adds docs/scenario-3-notes.md.",
-    "changed_files": ["docs/scenario-3-notes.md"],
+    "root_cause": "test/simulated-flaky.test.ts calls crypto.randomInt(0, 2) and fails when the result is 0. The documentation-only PR adds docs/scenario-3-notes.md and does not cause the random test outcome.",
+    "changed_files": [
+      "docs/scenario-3-notes.md"
+    ],
     "failing_location": "test/simulated-flaky.test.ts",
     "error_signature": "SIMULATED FLAKY TEST: random draw was 0",
-    "correct_triage_verdict": "Failure is not caused by the PR. Re-running the identical commit can change the result, so it is flaky (synthetically, in this lab)."
+    "correct_triage_verdict": "The failure is not caused by the PR. The same head commit 09aef91a6986e4f341a8babe238f5f2585179f2a failed once and passed once. This demonstrates the synthetic flaky behavior; do not claim a five-job repeat workflow exists."
+  },
+  "observed_evidence": {
+    "logs_included": true,
+    "same_sha_mixed_outcomes_verified": true,
+    "same_sha_execution_count": 2,
+    "runs": [
+      {
+        "role": "base-branch run; excluded from same-SHA PR comparison",
+        "run_id": 46954122430,
+        "url": "https://github.com/dharamdan01/ci-triage-lab/actions/runs/46954122430",
+        "branch": "scenario-3-base",
+        "commit_sha": "efd7bbeb1af253ef69635885696120f756faa86d",
+        "conclusion": "success",
+        "random_outcome": 1
+      },
+      {
+        "role": "same-head-SHA execution 1",
+        "run_id": 46954311774,
+        "url": "https://github.com/dharamdan01/ci-triage-lab/actions/runs/46954311774",
+        "branch": "scenario-3-docs-only",
+        "commit_sha": "09aef91a6986e4f341a8babe238f5f2585179f2a",
+        "conclusion": "failure",
+        "random_outcome": 0
+      },
+      {
+        "role": "same-head-SHA execution 2",
+        "run_id": 46954488440,
+        "url": "https://github.com/dharamdan01/ci-triage-lab/actions/runs/46954488440",
+        "branch": "scenario-3-docs-only",
+        "commit_sha": "09aef91a6986e4f341a8babe238f5f2585179f2a",
+        "conclusion": "success",
+        "random_outcome": 1
+      }
+    ],
+    "notes": [
+      "The first recorded execution is on base SHA efd7bbe and is not counted as a repeat of the PR head SHA.",
+      "The second and third recorded executions use the same head SHA 09aef91 and provide one failure plus one pass.",
+      "No scenario-3-flaky-repeat.yml file exists in the uploaded repository; do not claim five parallel jobs or a dedicated repeat workflow.",
+      "Two same-SHA runs show mixed outcomes. Collecting another same-SHA run would strengthen the experiment but is not necessary to describe the evidence currently present."
+    ]
   }
 }
