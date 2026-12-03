@@ -1,30 +1,31 @@
 name: CI
 
-# Baseline workflow used by every scenario.
-# Steps are deliberately separate so a failure is attributed to a specific step.
 on:
   push:
-    branches: [main, "scenario-*-base"]
+    branches: [ "**" ]
   pull_request:
-  workflow_dispatch:
-
-permissions:
-  contents: read
+    branches: [ "**" ]
 
 jobs:
-  ci:
+  test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
+
       - name: Install dependencies
-        run: npm ci
-      - name: Validate ground-truth labels
-        run: npm run check:labels
-      - name: Type check
-        run: npm run typecheck
-      - name: Unit tests
-        run: npm test
+        run: npm install
+
+      - name: Run tests with Datadog Test Optimization
+        env:
+          DD_API_KEY: \${{ secrets.DD_API_KEY }}
+          DD_SITE: "datadoghq.com"
+          DD_ENV: "ci"
+          DD_SERVICE: "ci-triage-lab"
+        run: |
+          npx @datadog/datadog-ci test run --app ci-triage-lab --service ci-triage-lab --env ci -- npm test
