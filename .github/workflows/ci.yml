@@ -29,3 +29,11 @@ jobs:
           DD_SERVICE: "ci-triage-lab"
         run: |
           npx @datadog/datadog-ci test run --app ci-triage-lab --service ci-triage-lab --env ci -- npm test
+
+      - name: Upload test results to BuildPulse
+        if: always()
+        uses: BuildPulseLLC/test-reporter-action@v3
+        with:
+          api-token: \${{ secrets.BUILDPULSE_API_TOKEN }}
+          path: junit.xml
+          coverage-files: coverage/lcov.info

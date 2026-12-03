@@ -10,8 +10,9 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "clean-reports": "node -e \"require('node:fs').rmSync('junit.xml', { recursive: true, force: true })\" && node -e \"require('node:fs').rmSync('coverage', { recursive: true, force: true })\"",
     "build": "tsc",
-    "test": "npm run clean && npm run build && jest",
+    "test": "npm run clean && npm run build && npm run clean-reports && npx jest --ci --coverage --reporters=default --reporters=jest-junit",
     "check:labels": "node scripts/check-labels.mjs"
   },
   "devDependencies": {
@@ -21,6 +22,12 @@
     "@types/jest": "^29.5.0",
     "ts-jest": "^29.1.0",
     "@types/node": "^22.0.0",
-    "typescript": "~5.9.0"
+    "typescript": "~5.9.0",
+    "jest-junit": "^16.0.0"
+  },
+  "jest-junit": {
+    "addFileAttribute": "true",
+    "classNameTemplate": "{classname}",
+    "titleTemplate": "{title}"
   }
 }

@@ -1,11 +1,10 @@
-import { test } from "node:test";
-import assert from "node:assert/strict";
-import { add, multiply } from "../src/math.js";
+import { test, expect } from "@jest/globals";
+const { add, multiply } = require('../dist/src/math.js');
 
 test("add returns the sum of two numbers", () => {
-  assert.equal(add(2, 3), 5);
+  expect(add(2, 3)).toBe(5);
 });
 
 test("multiply returns the product of two numbers", () => {
-  assert.equal(multiply(2, 3), 6);
+  expect(multiply(2, 3)).toBe(6);
 });
