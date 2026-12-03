@@ -28,7 +28,7 @@ jobs:
           DD_ENV: "ci"
           DD_SERVICE: "ci-triage-lab"
         run: |
-          npx @datadog/datadog-ci test run --app ci-triage-lab --service ci-triage-lab --env ci -- npm test
+          npm test
 
       - name: Upload test results to BuildPulse
         if: always()
