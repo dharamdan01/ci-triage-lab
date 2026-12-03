@@ -23,7 +23,7 @@ jobs:
 
       - name: Run tests with Datadog Test Optimization
         env:
-          DD_API_KEY: \${{ secrets.DD_API_KEY }}
+          DD_API_KEY: ${{ secrets.DD_API_KEY }}
           DD_SITE: "datadoghq.com"
           DD_ENV: "ci"
           DD_SERVICE: "ci-triage-lab"
@@ -34,6 +34,6 @@ jobs:
         if: always()
         uses: BuildPulseLLC/test-reporter-action@v3
         with:
-          api-token: \${{ secrets.BUILDPULSE_API_TOKEN }}
+          api-token: ${{ secrets.BUILDPULSE_API_TOKEN }}
           path: junit.xml
           coverage-files: coverage/lcov.info
