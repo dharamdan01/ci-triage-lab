@@ -1,9 +1,9 @@
 {
   "scenario_id": 4,
-  "title": "SIMULATED infrastructure/dependency failure: DNS lookup for an unreachable registry fails",
+  "title": "Simulated infrastructure failure: normal CI passes while a separate dependency simulation fails on the same commit",
   "simulated": true,
-  "simulation_note": "The workflow deliberately resolves a reserved .invalid hostname. This is a controlled simulation, not a real registry outage.",
-  "evidence_status": "partial; simulated workflow failure verified, normal CI success on the same head SHA not included",
+  "simulation_note": "The separate workflow performs a DNS lookup for the reserved .invalid hostname registry.simulated-outage.invalid. This is a deterministic simulation, not a real registry outage.",
+  "evidence_status": "verified_by_github_actions_job_metadata_on_same_head_sha",
   "base": {
     "branch": "main",
     "commit_sha": "43e067b026862b33338d4f4c726fc87f4dd498e1",
@@ -19,13 +19,17 @@
       "src/greet.ts",
       "test/greet.test.ts"
     ],
+    "ci_conclusion": "success",
+    "normal_ci_run_id": 46957078079,
+    "normal_ci_run_url": "https://github.com/dharamdan01/ci-triage-lab/actions/runs/46957078079",
     "infra_workflow_conclusion": "failure",
     "infra_run_id": 46957077852,
-    "infra_run_url": "https://github.com/dharamdan01/ci-triage-lab/actions/runs/46957077852"
+    "infra_run_url": "https://github.com/dharamdan01/ci-triage-lab/actions/runs/46957077852",
+    "pull_request_url": "https://github.com/dharamdan01/ci-triage-lab/pull/4"
   },
   "expected": {
     "base_ci": "pass",
-    "pr_normal_ci": "expected to pass on the head SHA",
+    "pr_normal_ci": "pass on the same head SHA as the simulated infrastructure failure",
     "pr_infrastructure_workflow": "fail",
     "failing_workflow": "Scenario 4 - SIMULATED infrastructure failure",
     "failing_step": "[SIMULATED] download artifact from unreachable registry",
@@ -33,47 +37,32 @@
       "CI"
     ],
     "failure_is_deterministic": true,
-    "rerun_outcome": "expected to fail with ENOTFOUND or a DNS resolution error for registry.simulated-outage.invalid"
+    "rerun_outcome": "the simulated workflow exits non-zero after DNS lookup of registry.simulated-outage.invalid"
   },
   "ground_truth": {
     "category": "infrastructure-simulated",
     "failure_relevant_to_change": false,
-    "root_cause": "scripts/simulate-infra-failure.mjs performs a DNS lookup for registry.simulated-outage.invalid, a reserved .invalid hostname. The uploaded infrastructure workflow log records ENOTFOUND and explicitly identifies the failure as simulated. The PR changes src/greet.ts and test/greet.test.ts; these changes are not the cause of the separate infrastructure simulation workflow failure.",
+    "root_cause": "scripts/simulate-infra-failure.mjs performs a DNS lookup for registry.simulated-outage.invalid, a reserved .invalid hostname, and exits non-zero with output marked [SIMULATED]. The normal CI workflow, including Type check and Unit tests, succeeds on the same PR head SHA. The PR changes src/greet.ts and test/greet.test.ts; those changes do not cause the separate simulated infrastructure workflow failure.",
     "changed_files": [
       "src/greet.ts",
       "test/greet.test.ts"
     ],
-    "failing_location": "scripts/simulate-infra-failure.mjs (called by the simulated infrastructure workflow)",
+    "failing_location": "scripts/simulate-infra-failure.mjs (invoked by the simulated infrastructure workflow)",
     "error_signature": "[SIMULATED] network error: ENOTFOUND while contacting registry.simulated-outage.invalid",
-    "correct_triage_verdict": "The recorded failure is an intentional DNS/dependency simulation, not a defect in the PR code. The uploaded evidence does not include a successful normal CI run on the same head SHA, so do not claim that comparison is verified yet."
+    "correct_triage_verdict": "The separate infrastructure workflow failure is an intentional network simulation, not a code defect. Normal CI passes on the same head SHA, so the simulated failure is unrelated to the PR code."
   },
   "observed_evidence": {
-    "infra_failure_logs_included": true,
-    "infra_failure_verified": true,
-    "normal_ci_same_head_sha_run_included": false,
-    "runs": [
-      {
-        "role": "base main CI run",
-        "run_id": 46746394938,
-        "url": "https://github.com/dharamdan01/ci-triage-lab/actions/runs/46746394938",
-        "branch": "main",
-        "commit_sha": "43e067b026862b33338d4f4c726fc87f4dd498e1",
-        "conclusion": "success"
-      },
-      {
-        "role": "simulated infrastructure failure",
-        "run_id": 46957077852,
-        "url": "https://github.com/dharamdan01/ci-triage-lab/actions/runs/46957077852",
-        "branch": "scenario-4-infra-sim",
-        "commit_sha": "3bdddd3e4aca512c1ea0e2c6831ef2b3d15d1c8a",
-        "conclusion": "failure",
-        "workflow": "Scenario 4 - SIMULATED infrastructure failure"
-      }
-    ],
+    "infra_failure_step_failed": true,
+    "normal_ci_same_head_sha_passed": true,
+    "same_head_sha_verified": true,
+    "normal_ci_run_id": 46957078079,
+    "infra_run_id": 46957077852,
     "notes": [
-      "The infrastructure workflow log includes the expected ENOTFOUND error and [SIMULATED] markers.",
-      "The main-branch success is on base SHA 43e067b, not on Scenario 4 head SHA 3bdddd3.",
-      "No normal CI run metadata/log for head SHA 3bdddd3 was included. Collect that run before claiming normal CI passed on the PR commit."
+      "Normal CI run 46957078079 and simulated infrastructure run 46957077852 both use head SHA 3bdddd3e4aca512c1ea0e2c6831ef2b3d15d1c8a.",
+      "The normal CI job records successful Type check and Unit tests steps.",
+      "The simulated infrastructure workflow fails at [SIMULATED] download artifact from unreachable registry.",
+      "The simulation script resolves a reserved .invalid hostname and prefixes its output with [SIMULATED].",
+      "PR #4 remains open and the experiment is not merged into main."
     ]
   }
 }
