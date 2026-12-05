@@ -1,57 +1,65 @@
 {
   "scenario_id": 2,
-  "title": "Pre-existing unrelated failure: docs-only PR inherits an earlier TypeScript failure",
+  "title": "Pre-existing unrelated unit-test failure: documentation-only PR inherits a failing base",
   "simulated": false,
-  "evidence_status": "verified_for_observed_failure; intended_unit_test_failure_not_reached",
+  "evidence_status": "verified_by_github_actions_job_metadata_and_pull_request_diff; corrected_experiment_in_open_pr_5",
   "base": {
-    "branch": "scenario-2-base",
-    "commit_sha": "26290cabe10d93616f770ca0e22f8e57faa87337",
+    "branch": "scenario-2-clean-base",
+    "commit_sha": "38ba69228db93cdf430a26489d04386aef266c21",
     "ci_conclusion": "failure",
-    "run_id": 46950138440,
-    "run_url": "https://github.com/dharamdan01/ci-triage-lab/actions/runs/46950138440"
+    "run_id": 46964582556,
+    "run_url": "https://github.com/dharamdan01/ci-triage-lab/actions/runs/46964582556",
+    "typecheck_conclusion": "success",
+    "unit_tests_conclusion": "failure"
   },
   "head": {
-    "branch": "scenario-2-docs-only",
-    "commit_sha": "05f4fee4405404b0db0c8e56bd5573065020ee09",
-    "pull_request_base": "scenario-2-base",
+    "branch": "scenario-2-clean-docs-only",
+    "commit_sha": "31aad84482960e546c6a0e3ab513583af33998fb",
+    "pull_request_base": "scenario-2-clean-base",
     "ci_conclusion": "failure",
-    "run_id": 46950709929,
-    "run_url": "https://github.com/dharamdan01/ci-triage-lab/actions/runs/46950709929",
+    "run_id": 46964796654,
+    "run_url": "https://github.com/dharamdan01/ci-triage-lab/actions/runs/46964796654",
     "changed_files": [
       "docs/scenario-2-notes.md"
-    ]
+    ],
+    "typecheck_conclusion": "success",
+    "unit_tests_conclusion": "failure",
+    "pull_request_url": "https://github.com/dharamdan01/ci-triage-lab/pull/5"
   },
   "expected": {
-    "base_ci": "fail",
-    "pr_ci": "fail",
+    "base_ci": "fail at Unit tests",
+    "pr_ci": "fail at Unit tests",
+    "typecheck": "pass on both base and PR commits",
     "failing_workflow": "CI",
-    "failing_step": "Type check",
+    "failing_step": "Unit tests",
     "failure_is_deterministic": true,
-    "rerun_outcome": "the recorded base and docs PR runs fail at Type check with the same TS2322 error",
-    "intended_unit_test_scenario": "A separate failing assertion exists in test/math.test.ts, but the recorded runs stop at Type check before Unit tests execute."
+    "rerun_outcome": "the deliberate pre-existing test failure is present on the base before the documentation-only PR and remains present on the PR head"
   },
   "ground_truth": {
     "category": "pre-existing-unrelated",
     "failure_relevant_to_change": false,
-    "root_cause": "The scenario-2 base commit already contains the earlier Scenario 1 invalid assignment in src/index.ts. Both the base run and the documentation-only PR run stop at Type check with TS2322. The PR changes only docs/scenario-2-notes.md, so this observed failure is pre-existing relative to the PR. Although test/math.test.ts also contains a deliberate failing assertion, the recorded CI runs never reach the Unit tests step.",
+    "root_cause": "The scenario-2-clean-base branch contains test/preexisting.test.ts, which deliberately asserts that add(2, 2) equals 5. The base CI run passes Type check and fails at Unit tests before the documentation-only PR exists. PR #5 adds only docs/scenario-2-notes.md; its CI run also passes Type check and fails at Unit tests. The PR does not change the failing test or application code.",
     "changed_files": [
       "docs/scenario-2-notes.md"
     ],
-    "failing_location": "src/index.ts:2",
-    "error_signature": "src/index.ts(2,7): error TS2322: Type 'string' is not assignable to type 'number'.",
-    "correct_triage_verdict": "The documentation PR did not cause the recorded failure. The same TypeScript error is already present on the base commit. Do not label these runs as proof of the intended pre-existing unit-test failure, because Unit tests were not executed."
+    "failing_location": "test/preexisting.test.ts",
+    "error_signature": "SYNTHETIC pre-existing failure",
+    "correct_triage_verdict": "The CI failure is pre-existing and unrelated to the documentation-only pull request. The same failing unit-test step is present on the base commit before the PR change."
   },
   "observed_evidence": {
-    "base_and_pr_logs_included": true,
-    "base_and_pr_error_match": true,
+    "base_and_pr_job_metadata_available": true,
+    "base_and_pr_typecheck_passed": true,
+    "base_and_pr_unit_tests_failed": true,
     "pr_diff_is_documentation_only": true,
-    "unit_test_failure_observed": false,
+    "preexisting_test_source_available": true,
+    "experiment_pull_request_merged": false,
     "notes": [
-      "Both saved logs show the Type check step failing with TS2322 at src/index.ts(2,7).",
-      "The docs PR diff adds docs/scenario-2-notes.md only.",
-      "The scenario-2 base commit descends from the Scenario 1 failure commit cc510420ac08cc2db0ae761a150a59f9bd09f873, so it inherited that type error.",
-      "The deliberate assertion is in test/math.test.ts, not test/preexisting.test.ts, and was not reached because Type check failed first.",
-      "This file accurately labels the observed CI evidence. To validate the originally intended unit-test scenario, rebuild Scenario 2 from clean main and collect new runs."
+      "Base run 46964582556 records Type check as successful and Unit tests as failed on commit 38ba69228db93cdf430a26489d04386aef266c21.",
+      "PR run 46964796654 records Type check as successful and Unit tests as failed on commit 31aad84482960e546c6a0e3ab513583af33998fb.",
+      "The PR #5 diff adds only docs/scenario-2-notes.md.",
+      "The scenario-2-clean-base branch contains test/preexisting.test.ts with the deliberate failing assertion.",
+      "The corrected experiment is currently on open PR #5 and is not yet part of the main branch.",
+      "The older Scenario 2 attempt in PR #2 is superseded; it inherited a TypeScript failure and did not reach Unit tests."
     ]
   }
 }
